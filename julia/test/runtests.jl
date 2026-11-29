@@ -94,6 +94,20 @@ end
     )
 end
 
+
+@testset "Alcubierre energy-condition scan" begin
+    result = scan_alcubierre_energy_conditions(
+        velocity=0.2, radius=2.0, wall=1.5, samples=1,
+    )
+    @test result.point_count == 1
+    @test length(result.records) == 1
+    @test isfinite(result.minimum_energy_density)
+    @test isfinite(result.minimum_nec)
+    @test result.wec_violations in (0, 1)
+    @test result.nec_violations in (0, 1)
+    @test result.dec_violations in (0, 1)
+end
+
 @testset "Alcubierre curvature at bubble center" begin
     params = (; velocity=0.2, radius=2.0, wall=1.5)
     metric(x) = alcubierre_metric(x...; params...)
