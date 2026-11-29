@@ -79,3 +79,9 @@ Run from the repository root:
 Optional environment variables are ALCUBIERRE_VELOCITY, ALCUBIERRE_RADIUS,
 ALCUBIERRE_WALL, and ALCUBIERRE_SAMPLES. The script writes CSV rows to stdout
 and a human-readable summary to stderr.
+
+The scan's Eulerian energy-density result is one-observer WEC sampling, not
+a complete WEC verdict over all timelike observers. Likewise, the DEC result
+checks the flux for this one Eulerian observer. The NEC minimum covers only
+six axial directions. Result field names deliberately say "sampled" or
+"Eulerian observer" to avoid presenting finite samples as global conclusions.
