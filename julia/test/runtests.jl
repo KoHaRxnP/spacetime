@@ -54,3 +54,18 @@ end
     @test all(isapprox.(ricci_tensor(metric, point), 0.0; atol=1e-9))
     @test isapprox(ricci_scalar(metric, point), 0.0; atol=1e-9)
 end
+
+@testset "Alcubierre curvature at bubble center" begin
+    params = (; velocity=0.2, radius=2.0, wall=1.5)
+    metric(x) = alcubierre_metric(x...; params...)
+    center = zeros(4)
+
+    # The radial profile is evaluated through its even expansion in r^2
+    # at the center, avoiding sqrt differentiation at exactly zero.
+    @test all(isfinite, metric_derivatives(metric, center))
+    @test all(isfinite, christoffel_symbols(metric, center))
+    @test all(isfinite, riemann_tensor(metric, center))
+    @test all(isfinite, ricci_tensor(metric, center))
+    @test isfinite(ricci_scalar(metric, center))
+    @test all(isfinite, einstein_tensor(metric, center))
+end
