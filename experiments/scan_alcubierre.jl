@@ -7,6 +7,7 @@ velocity = parse(Float64, get(ENV, "ALCUBIERRE_VELOCITY", "0.5"))
 radius = parse(Float64, get(ENV, "ALCUBIERRE_RADIUS", "2.0"))
 wall = parse(Float64, get(ENV, "ALCUBIERRE_WALL", "1.5"))
 samples = parse(Int, get(ENV, "ALCUBIERRE_SAMPLES", "5"))
+direction_samples = parse(Int, get(ENV, "ALCUBIERRE_DIRECTIONS", "26"))
 
 result = scan_alcubierre_energy_conditions(;
     velocity, radius, wall, samples, direction_samples,
