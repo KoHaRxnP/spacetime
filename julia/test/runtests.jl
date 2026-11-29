@@ -55,6 +55,36 @@ end
     @test isapprox(ricci_scalar(metric, point), 0.0; atol=1e-9)
 end
 
+
+@testset "Stress-energy tensor and pointwise energy conditions" begin
+    metric(x) = minkowski_metric()
+    point = zeros(4)
+    null_vector = [1.0, 1.0, 0.0, 0.0]
+    observer = [1.0, 0.0, 0.0, 0.0]
+
+    vacuum = zeros(4, 4)
+    @test all(iszero, stress_energy_tensor(metric, point))
+    @test null_energy_condition(metric, point, vacuum, null_vector)
+    @test weak_energy_condition(metric, point, vacuum, observer)
+    @test dominant_energy_condition(metric, point, vacuum, observer)
+
+    # Pressureless dust at rest: T_00 = rho in the (-+++) convention.
+    rho = 2.5
+    dust = zeros(4, 4)
+    dust[1, 1] = rho
+    @test energy_density(dust, observer) ≈ rho
+    @test null_energy_condition(metric, point, dust, null_vector)
+    @test weak_energy_condition(metric, point, dust, observer)
+    @test dominant_energy_condition(metric, point, dust, observer)
+
+    @test_throws ArgumentError null_energy_condition(
+        metric, point, dust, observer,
+    )
+    @test_throws ArgumentError weak_energy_condition(
+        metric, point, dust, null_vector,
+    )
+end
+
 @testset "Alcubierre curvature at bubble center" begin
     params = (; velocity=0.2, radius=2.0, wall=1.5)
     metric(x) = alcubierre_metric(x...; params...)
@@ -68,4 +98,5 @@ end
     @test all(isfinite, ricci_tensor(metric, center))
     @test isfinite(ricci_scalar(metric, center))
     @test all(isfinite, einstein_tensor(metric, center))
+    @test all(isfinite, stress_energy_tensor(metric, center))
 end
