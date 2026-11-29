@@ -65,7 +65,7 @@ n^μ = (1, -β^x, -β^y, -β^z). It evaluates the WEC density for this observer,
 the NEC contraction for a configurable set of unit spatial directions
 k^μ = n^μ + (0, s^i), generated deterministically using a Fibonacci-sphere
 distribution, and the DEC flux condition for the same observer. The default
-uses 26 directions; increase ALCUBIERE_DIRECTIONS for denser angular sampling.
+uses 26 directions; increase ALCUBIERRE_DIRECTIONS for denser angular sampling.
 
 This is a deliberately limited diagnostic: a finite spatial grid and finite
 direction set cannot establish or exclude an energy condition globally.
