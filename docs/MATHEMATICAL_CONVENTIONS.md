@@ -67,8 +67,8 @@ k^μ = n^μ + (0, s^i), generated deterministically using a Fibonacci-sphere
 distribution, and the DEC flux condition for the same observer. The default
 uses 26 directions; increase ALCUBIERE_DIRECTIONS for denser angular sampling.
 
-This is a deliberately limited diagnostic: a finite spatial grid and six
-null directions cannot establish or exclude an energy condition globally.
+This is a deliberately limited diagnostic: a finite spatial grid and finite
+direction set cannot establish or exclude an energy condition globally.
 A negative sample is a concrete pointwise counterexample for the sampled
 observer/direction. A non-negative set of samples is not a proof of
 satisfaction. Refine both the spatial grid and angular coverage before
@@ -84,6 +84,5 @@ and a human-readable summary to stderr.
 
 The scan's Eulerian energy-density result is one-observer WEC sampling, not
 a complete WEC verdict over all timelike observers. Likewise, the DEC result
-checks the flux for this one Eulerian observer. The NEC minimum covers only
-six axial directions. Result field names deliberately say "sampled" or
+checks the flux for this one Eulerian observer. The NEC minimum covers only the configured finite Fibonacci-sphere direction set. Result field names deliberately say "sampled" or
 "Eulerian observer" to avoid presenting finite samples as global conclusions.
