@@ -77,6 +77,15 @@ end
     @test weak_energy_condition(metric, point, dust, observer)
     @test dominant_energy_condition(metric, point, dust, observer)
 
+    negative_density = zeros(4, 4)
+    negative_density[1, 1] = -rho
+    @test !null_energy_condition(metric, point, negative_density, null_vector)
+    @test !weak_energy_condition(metric, point, negative_density, observer)
+    @test !dominant_energy_condition(metric, point, negative_density, observer)
+    @test_throws ArgumentError stress_energy_tensor(
+        metric, point; gravitational_constant=0.0,
+    )
+
     @test_throws ArgumentError null_energy_condition(
         metric, point, dust, observer,
     )
