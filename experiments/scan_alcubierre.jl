@@ -9,7 +9,7 @@ wall = parse(Float64, get(ENV, "ALCUBIERRE_WALL", "1.5"))
 samples = parse(Int, get(ENV, "ALCUBIERRE_SAMPLES", "5"))
 
 result = scan_alcubierre_energy_conditions(;
-    velocity, radius, wall, samples,
+    velocity, radius, wall, samples, direction_samples,
 )
 
 println(stderr, "Alcubierre energy-condition scan")
