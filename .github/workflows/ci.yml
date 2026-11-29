@@ -23,6 +23,16 @@ jobs:
         run: julia --project=julia -e 'using Pkg; Pkg.instantiate()'
       - name: Run tests
         run: julia --project=julia julia/test/runtests.jl
+      - name: Smoke test Alcubierre parameter sweep
+        env:
+          ALCUBIERRE_SWEEP_PARAMETER: velocity
+          ALCUBIERRE_SWEEP_VALUES: "0.2"
+          ALCUBIERRE_SAMPLES: "1"
+          ALCUBIERRE_DIRECTIONS: "1"
+        run: |
+          julia --project=julia experiments/sweep_alcubierre.jl > /tmp/alcubierre-sweep.csv
+          test -s /tmp/alcubierre-sweep.csv
+          head -n 2 /tmp/alcubierre-sweep.csv
 
   lean:
     name: Lean formalization
