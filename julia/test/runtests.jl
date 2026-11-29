@@ -92,20 +92,33 @@ end
     @test_throws ArgumentError weak_energy_condition(
         metric, point, dust, null_vector,
     )
+    @test_throws ArgumentError null_energy_condition(
+        metric, point, dust, null_vector; atol=Inf,
+    )
+    @test_throws ArgumentError weak_energy_condition(
+        metric, point, dust, observer; atol=Inf,
+    )
+    @test_throws ArgumentError dominant_energy_condition(
+        metric, point, dust, observer; atol=Inf,
+    )
 end
 
 
 @testset "Alcubierre energy-condition scan" begin
     result = scan_alcubierre_energy_conditions(
-        velocity=0.2, radius=2.0, wall=1.5, samples=1,
+        velocity=0.2, radius=2.0, wall=1.5, samples=1, direction_samples=8,
     )
     @test result.point_count == 1
+    @test result.parameters.direction_samples == 8
     @test length(result.records) == 1
     @test isfinite(result.minimum_energy_density)
     @test isfinite(result.minimum_nec)
     @test result.eulerian_energy_violations in (0, 1)
     @test result.sampled_nec_violations in (0, 1)
     @test result.eulerian_observer_dec_violations in (0, 1)
+    @test_throws ArgumentError scan_alcubierre_energy_conditions(
+        velocity=0.2, radius=2.0, wall=1.5, direction_samples=0,
+    )
 end
 
 @testset "Alcubierre curvature at bubble center" begin
