@@ -71,6 +71,7 @@ function weak_energy_condition(metric, x::AbstractVector,
                                T::AbstractMatrix, u::AbstractVector;
                                atol::Real=1e-10, time_index::Int=1)
     atol >= 0 || throw(ArgumentError("atol must be non-negative"))
+    atol >= 0 || throw(ArgumentError("atol must be non-negative"))
     g = _validate_metric_vector(metric, x, u)
     _validate_energy_tensor(T, u)
     1 <= time_index <= length(u) ||
