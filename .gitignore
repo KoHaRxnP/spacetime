@@ -1,0 +1,10 @@
+.DS_Store
+*.ji
+*.so
+*.dll
+*.dylib
+julia/Manifest.toml
+lean/.lake/
+lean/lake-manifest.json
+experiments/**/output/
+*.pdf
