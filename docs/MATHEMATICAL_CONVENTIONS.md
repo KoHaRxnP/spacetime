@@ -12,9 +12,22 @@
 - The initial Alcubierre implementation uses N = 1, gamma_ij = delta_ij,
   and beta^x = -v_s f(r_s), with beta^y = beta^z = 0.
 
-Tensor sign conventions must be stated explicitly before curvature and
-Einstein-tensor code is added. Tests should compare against independently
-derived special cases rather than relying only on self-consistency.
+The Riemann convention implemented in Julia is
+
+  R^a_bcd = partial_c Gamma^a_db - partial_d Gamma^a_cb
+            + Gamma^a_ce Gamma^e_db - Gamma^a_de Gamma^e_cb,
+
+with Ricci contraction R_bd = R^a_bad. The stress-energy convention is
+G_munu = 8 pi G T_munu. The Julia helper defaults to G=1 (geometrized units);
+this is a unit convention, not a numerical value for Newton's constant.
+
+The energy-condition helpers evaluate supplied vectors at one spacetime
+point. They do not establish a condition for every null direction, every
+observer, or the entire spacetime. The future direction is defined by a
+positive component along the selected coordinate time index (default 1),
+which is appropriate for the current chart but must be reconsidered for
+other coordinate systems. Tests compare against independent simple cases
+rather than relying only on self-consistency.
 
 ## Validation gates for a candidate geometry
 
@@ -27,7 +40,8 @@ can be evaluated. The research pipeline should assess, separately:
 4. Curvature invariants and asymptotic behavior.
 5. Einstein tensor and the implied stress-energy tensor under a declared
    curvature convention.
-6. Null, weak, and dominant energy conditions where applicable.
+6. Null, weak, and dominant energy conditions, sampled over explicitly
+   stated vectors and points; global claims require stronger analysis.
 7. Global causal structure, horizons, and possible closed causal curves.
 8. Stability under perturbations and sensitivity to model parameters.
 
