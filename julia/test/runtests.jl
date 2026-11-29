@@ -29,3 +29,28 @@ end
     g_far = alcubierre_metric(0.0, 100.0, 0.0, 0.0; params...)
     @test g_far ≈ minkowski_metric()
 end
+
+@testset "Flat spacetime curvature" begin
+    flat_metric(x) = minkowski_metric()
+    x = zeros(4)
+
+    @test all(iszero, metric_derivatives(flat_metric, x))
+    @test all(iszero, christoffel_symbols(flat_metric, x))
+    @test all(iszero, riemann_tensor(flat_metric, x))
+    @test all(iszero, ricci_tensor(flat_metric, x))
+    @test iszero(ricci_scalar(flat_metric, x))
+    @test all(iszero, einstein_tensor(flat_metric, x))
+end
+
+@testset "Curvilinear coordinates on flat spacetime" begin
+    # ds^2 = -dt^2 + exp(2x) dx^2 is flat, but has a nonzero
+    # Christoffel symbol in these coordinates.
+    metric(x) = [-1.0 0.0; 0.0 exp(2x[2])]
+    point = [0.3, 0.7]
+    gamma = christoffel_symbols(metric, point)
+
+    @test isapprox(gamma[2, 2, 2], 1.0; atol=1e-10)
+    @test all(isapprox.(riemann_tensor(metric, point), 0.0; atol=1e-9))
+    @test all(isapprox.(ricci_tensor(metric, point), 0.0; atol=1e-9))
+    @test isapprox(ricci_scalar(metric, point), 0.0; atol=1e-9)
+end
