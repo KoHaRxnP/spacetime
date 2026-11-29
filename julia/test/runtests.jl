@@ -103,9 +103,9 @@ end
     @test length(result.records) == 1
     @test isfinite(result.minimum_energy_density)
     @test isfinite(result.minimum_nec)
-    @test result.wec_violations in (0, 1)
-    @test result.nec_violations in (0, 1)
-    @test result.dec_violations in (0, 1)
+    @test result.eulerian_energy_violations in (0, 1)
+    @test result.sampled_nec_violations in (0, 1)
+    @test result.eulerian_observer_dec_violations in (0, 1)
 end
 
 @testset "Alcubierre curvature at bubble center" begin
