@@ -101,3 +101,20 @@ variables define the fixed baseline for the parameters not being swept.
 angular resolution. The CSV records sampled violation counts and minimum
 values for each parameter setting; comparisons should be repeated at higher
 resolutions to check convergence.
+
+### GitHub Actions sweep artifact
+
+The `Alcubierre parameter sweep` workflow can be started manually from the
+GitHub Actions tab. Select the swept parameter and provide its comma-separated
+values, fixed baseline parameters, spatial sample count, and NEC direction
+count. A successful run uploads an artifact containing:
+
+- `alcubierre-sweep.csv` — one summary row per parameter value.
+- `run-config.txt` — commit SHA and all input settings needed to reproduce
+  the run.
+
+The workflow uses Julia 1.10 and retains the artifact for 30 days. Its default
+resolution is intended as an exploratory run, not a convergence study. Repeat
+at higher spatial and angular resolutions before drawing conclusions. The
+finite samples remain diagnostics, not global proofs of energy-condition
+satisfaction or violation.
