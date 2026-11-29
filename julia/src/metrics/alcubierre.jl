@@ -5,7 +5,7 @@ Return the Minkowski metric in coordinates (t, x, y, z) with signature
 (- + + +) and natural units c = 1.
 """
 function minkowski_metric()
-    return Matrix(Diagonal((-1.0, 1.0, 1.0, 1.0)))
+    return Matrix(Diagonal([-1.0, 1.0, 1.0, 1.0]))
 end
 
 """
