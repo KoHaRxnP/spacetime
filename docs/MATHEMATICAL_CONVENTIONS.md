@@ -84,5 +84,20 @@ and a human-readable summary to stderr.
 
 The scan's Eulerian energy-density result is one-observer WEC sampling, not
 a complete WEC verdict over all timelike observers. Likewise, the DEC result
-checks the flux for this one Eulerian observer. The NEC minimum covers only the configured finite Fibonacci-sphere direction set. Result field names deliberately say "sampled" or
-"Eulerian observer" to avoid presenting finite samples as global conclusions.
+checks the flux for this one Eulerian observer. The NEC minimum covers only
+the configured finite Fibonacci-sphere direction set. Result field names
+deliberately say "sampled" or "Eulerian observer" to avoid presenting finite
+samples as global conclusions.
+
+### One-parameter comparison
+
+Run `julia --project=julia experiments/sweep_alcubierre.jl > alcubierre-sweep.csv`
+to vary one parameter while holding the other two at their baseline values.
+Set `ALCUBIERRE_SWEEP_PARAMETER` to `velocity`, `radius`, or `wall`, and
+provide comma-separated values through `ALCUBIERRE_SWEEP_VALUES`. The usual
+`ALCUBIERRE_VELOCITY`, `ALCUBIERRE_RADIUS`, and `ALCUBIERRE_WALL`
+variables define the fixed baseline for the parameters not being swept.
+`ALCUBIERRE_SAMPLES` and `ALCUBIERRE_DIRECTIONS` control spatial and
+angular resolution. The CSV records sampled violation counts and minimum
+values for each parameter setting; comparisons should be repeated at higher
+resolutions to check convergence.
