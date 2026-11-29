@@ -1,11 +1,10 @@
-import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Real.Basic
 
 namespace Spacetime
 
-/-- A spacetime metric is represented by a real-valued symmetric
-bilinear-component map. Signature and non-degeneracy are separate
-properties rather than implicit assumptions. -/
+/-- A symmetric array of real metric components in four coordinates.
+    Non-degeneracy and Lorentzian signature will be added as explicit
+    predicates when the corresponding linear-algebra layer is introduced. -/
 structure Metric4 where
   component : Fin 4 → Fin 4 → ℝ
   symmetric : ∀ μ ν, component μ ν = component ν μ
@@ -24,7 +23,7 @@ theorem minkowski_time_component :
     minkowski.component 0 0 = -1 := by
   simp [minkowski]
 
-theorem minkowski_spatial_diagonal (i : Fin 4) (h : i.val ≠ 0) :
+theorem minkowski_spatial_diagonal (i : Fin 4) (h : i ≠ 0) :
     minkowski.component i i = 1 := by
   simp [minkowski, h]
 
