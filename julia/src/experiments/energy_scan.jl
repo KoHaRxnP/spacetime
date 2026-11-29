@@ -62,7 +62,7 @@ function scan_alcubierre_energy_conditions(;
             energy_density=rho,
             nec_min=nec_min,
             dec_satisfied=dec_ok,
-            wec_satisfied=rho >= -atol,
+            eulerian_energy_nonnegative=rho >= -atol,
         ))
     end
 
@@ -70,9 +70,9 @@ function scan_alcubierre_energy_conditions(;
         parameters=(velocity=velocity, radius=radius, wall=wall,
                     extent=extent, samples=samples, atol=atol),
         point_count=length(records),
-        wec_violations=count(r -> !r.wec_satisfied, records),
-        nec_violations=count(r -> r.nec_min < -atol, records),
-        dec_violations=count(r -> !r.dec_satisfied, records),
+        eulerian_energy_violations=count(r -> !r.eulerian_energy_nonnegative, records),
+        sampled_nec_violations=count(r -> r.nec_min < -atol, records),
+        eulerian_observer_dec_violations=count(r -> !r.dec_satisfied, records),
         minimum_energy_density=minimum(r.energy_density for r in records),
         minimum_nec=minimum(r.nec_min for r in records),
         records=records,
