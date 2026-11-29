@@ -1,0 +1,8 @@
+[deps]
+ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
+Symbolics = "0c5d862f-8b57-4792-8d23-62f2024744c7"
+
+[compat]
+julia = "1.10"
+ForwardDiff = "0.10, 1"
+Symbolics = "6, 7"
