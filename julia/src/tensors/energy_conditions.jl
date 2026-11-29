@@ -34,13 +34,6 @@ function energy_density(T::AbstractMatrix, observer::AbstractVector)
     return dot(observer, T * observer)
 end
 
-function _metric_vector_norm(metric, vector)
-    g = metric(zeros(eltype(vector), length(vector)))
-    # The metric may depend on position, so callers use the position-aware
-    # overloads below rather than this helper.
-    return dot(vector, g * vector)
-end
-
 function _validate_metric_vector(metric, x, vector)
     g = metric(x)
     size(g) == (length(vector), length(vector)) ||
@@ -59,6 +52,7 @@ This is a pointwise sample, not a proof of the NEC for all null directions.
 function null_energy_condition(metric, x::AbstractVector,
                                T::AbstractMatrix, k::AbstractVector;
                                atol::Real=1e-10)
+    atol >= 0 || throw(ArgumentError("atol must be non-negative"))
     g = _validate_metric_vector(metric, x, k)
     _validate_energy_tensor(T, k)
     isapprox(dot(k, g * k), 0.0; atol=max(atol, 1e-12), rtol=0) ||
@@ -76,6 +70,7 @@ The observer must be future-directed in the configured coordinate chart
 function weak_energy_condition(metric, x::AbstractVector,
                                T::AbstractMatrix, u::AbstractVector;
                                atol::Real=1e-10, time_index::Int=1)
+    atol >= 0 || throw(ArgumentError("atol must be non-negative"))
     g = _validate_metric_vector(metric, x, u)
     _validate_energy_tensor(T, u)
     1 <= time_index <= length(u) ||
