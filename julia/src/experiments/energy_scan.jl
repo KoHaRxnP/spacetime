@@ -1,23 +1,37 @@
 """
     scan_alcubierre_energy_conditions(; velocity, radius, wall,
-        extent=radius + 4 / wall, samples=5, atol=1e-10)
+        extent=radius + 4 / wall, samples=5, direction_samples=26, atol=1e-10)
 
 Sample the t=0 Cartesian cube for the Alcubierre metric. At each point,
 evaluate the Eulerian-observer energy density, the minimum NEC contraction
-over six axial null directions, and the DEC flux condition for that observer.
+over a deterministic Fibonacci-sphere set of null directions, and the DEC
+flux condition for that observer.
 
 The Eulerian observer is n^μ=(1,-β^x,-β^y,-β^z), with β^i read from
-g_{0i} for this unit-lapse, Euclidean-slice ansatz. NEC directions are
-k^μ=n^μ+(0,s^i), where s is one of the six unit coordinate directions.
-This finite directional/grid sample is diagnostic only; it is not a global
-proof of any energy condition.
+g_{0i} for this unit-lapse, Euclidean-slice ansatz. Each null vector is
+k^μ=n^μ+(0,s^i), where s is a unit spatial direction. This finite
+grid/directional sample is diagnostic only; it is not a global proof.
 """
+function _fibonacci_sphere_directions(count::Int)
+    golden_angle = π * (3 - sqrt(5))
+    return [
+        begin
+            z = 1 - 2 * (i - 0.5) / count
+            radial = sqrt(max(0.0, 1 - z^2))
+            angle = golden_angle * i
+            (radial * cos(angle), radial * sin(angle), z)
+        end
+        for i in 1:count
+    ]
+end
+
 function scan_alcubierre_energy_conditions(;
     velocity::Real,
     radius::Real,
     wall::Real,
     extent::Real=radius + 4 / wall,
     samples::Int=5,
+    direction_samples::Int=26,
     atol::Real=1e-10,
 )
     isfinite(velocity) || throw(ArgumentError("velocity must be finite"))
@@ -28,15 +42,13 @@ function scan_alcubierre_energy_conditions(;
     extent > 0 && isfinite(extent) ||
         throw(ArgumentError("extent must be finite and positive"))
     samples >= 1 || throw(ArgumentError("samples must be at least one"))
+    direction_samples >= 1 ||
+        throw(ArgumentError("direction_samples must be at least one"))
     atol >= 0 && isfinite(atol) ||
         throw(ArgumentError("atol must be finite and non-negative"))
 
     metric(x) = alcubierre_metric(x...; velocity, radius, wall)
-    axis_directions = (
-        (1.0, 0.0, 0.0), (-1.0, 0.0, 0.0),
-        (0.0, 1.0, 0.0), (0.0, -1.0, 0.0),
-        (0.0, 0.0, 1.0), (0.0, 0.0, -1.0),
-    )
+    directions = _fibonacci_sphere_directions(direction_samples)
     coordinates = samples == 1 ? (0.0,) : range(-extent, extent; length=samples)
     records = NamedTuple[]
 
@@ -48,12 +60,11 @@ function scan_alcubierre_energy_conditions(;
         T = stress_energy_tensor(metric, point)
         rho = energy_density(T, observer)
 
-        nec_values = Float64[]
-        for direction in axis_directions
+        nec_min = Inf
+        for direction in directions
             null_vector = observer .+ [0.0, direction...]
-            push!(nec_values, dot(null_vector, T * null_vector))
+            nec_min = min(nec_min, dot(null_vector, T * null_vector))
         end
-        nec_min = minimum(nec_values)
         dec_ok = dominant_energy_condition(
             metric, point, T, observer; atol,
         )
@@ -68,7 +79,8 @@ function scan_alcubierre_energy_conditions(;
 
     return (
         parameters=(velocity=velocity, radius=radius, wall=wall,
-                    extent=extent, samples=samples, atol=atol),
+                    extent=extent, samples=samples,
+                    direction_samples=direction_samples, atol=atol),
         point_count=length(records),
         eulerian_energy_violations=count(r -> !r.eulerian_energy_nonnegative, records),
         sampled_nec_violations=count(r -> r.nec_min < -atol, records),
