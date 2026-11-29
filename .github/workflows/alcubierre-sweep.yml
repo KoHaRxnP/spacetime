@@ -1,0 +1,97 @@
+name: Alcubierre parameter sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      parameter:
+        description: Parameter to vary
+        required: true
+        type: choice
+        options:
+          - velocity
+          - radius
+          - wall
+        default: velocity
+      values:
+        description: Comma-separated parameter values
+        required: true
+        type: string
+        default: "0.2,0.4,0.6,0.8"
+      velocity:
+        description: Baseline velocity (used unless velocity is swept)
+        required: true
+        type: string
+        default: "0.5"
+      radius:
+        description: Baseline bubble radius
+        required: true
+        type: string
+        default: "2.0"
+      wall:
+        description: Baseline wall thickness
+        required: true
+        type: string
+        default: "1.5"
+      samples:
+        description: Spatial samples per axis (1 is center-only)
+        required: true
+        type: string
+        default: "3"
+      directions:
+        description: Fibonacci-sphere NEC directions
+        required: true
+        type: string
+        default: "26"
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    name: Run reproducible sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.10"
+
+      - name: Instantiate environment
+        run: julia --project=julia -e 'using Pkg; Pkg.instantiate()'
+
+      - name: Run sweep
+        env:
+          ALCUBIERRE_SWEEP_PARAMETER: ${{ inputs.parameter }}
+          ALCUBIERRE_SWEEP_VALUES: ${{ inputs.values }}
+          ALCUBIERRE_VELOCITY: ${{ inputs.velocity }}
+          ALCUBIERRE_RADIUS: ${{ inputs.radius }}
+          ALCUBIERRE_WALL: ${{ inputs.wall }}
+          ALCUBIERRE_SAMPLES: ${{ inputs.samples }}
+          ALCUBIERRE_DIRECTIONS: ${{ inputs.directions }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          julia --project=julia experiments/sweep_alcubierre.jl > results/alcubierre-sweep.csv
+          test -s results/alcubierre-sweep.csv
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'parameter=%s\n' "$ALCUBIERRE_SWEEP_PARAMETER"
+            printf 'values=%s\n' "$ALCUBIERRE_SWEEP_VALUES"
+            printf 'velocity=%s\n' "$ALCUBIERRE_VELOCITY"
+            printf 'radius=%s\n' "$ALCUBIERRE_RADIUS"
+            printf 'wall=%s\n' "$ALCUBIERRE_WALL"
+            printf 'samples=%s\n' "$ALCUBIERRE_SAMPLES"
+            printf 'directions=%s\n' "$ALCUBIERRE_DIRECTIONS"
+            printf 'interpretation=finite diagnostic sampling; not a global proof'
+          } > results/run-config.txt
+          cat results/alcubierre-sweep.csv
+
+      - name: Upload sweep results
+        uses: actions/upload-artifact@v4
+        with:
+          name: alcubierre-sweep-${{ github.run_id }}
+          path: results/
+          if-no-files-found: error
+          retention-days: 30
