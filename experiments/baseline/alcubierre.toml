@@ -1,0 +1,13 @@
+name = "alcubierre-baseline"
+description = "Baseline metric-component checks; not a physical feasibility claim."
+coordinates = ["t", "x", "y", "z"]
+signature = "-+++"
+units = "c=1"
+velocity = 0.5
+radius = 2.0
+wall = 1.5
+checks = [
+  "metric symmetry",
+  "bubble-center shift",
+  "asymptotic Minkowski limit",
+]
