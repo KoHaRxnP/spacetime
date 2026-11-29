@@ -1,0 +1,6 @@
+name = "Spacetime"
+version = "0.1.0"
+defaultTargets = ["Spacetime"]
+
+[[lean_lib]]
+name = "Spacetime"
