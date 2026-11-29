@@ -56,3 +56,26 @@ or maintained by known matter. A formal solution of the field equations does
 not establish that its stress-energy source is physically realizable.
 Distinguish mathematical consistency, classical physical admissibility, and
 engineering feasibility in all reports.
+
+## Alcubierre energy-condition sampling
+
+The Julia scan samples a Cartesian cube on the t=0 slice. For the current
+unit-lapse, Euclidean-spatial-metric ansatz, the Eulerian observer is
+n^μ = (1, -β^x, -β^y, -β^z). It evaluates the WEC density for this observer,
+the NEC contraction for six axial null directions
+k^μ = n^μ + (0, s^i), and the DEC flux condition for the same observer.
+
+This is a deliberately limited diagnostic: a finite spatial grid and six
+null directions cannot establish or exclude an energy condition globally.
+A negative sample is a concrete pointwise counterexample for the sampled
+observer/direction. A non-negative set of samples is not a proof of
+satisfaction. Refine the grid and expand angular coverage before interpreting
+the shape or extent of any apparent violation region.
+
+Run from the repository root:
+
+  julia --project=julia experiments/scan_alcubierre.jl > alcubierre-scan.csv
+
+Optional environment variables are ALCUBIERRE_VELOCITY, ALCUBIERRE_RADIUS,
+ALCUBIERRE_WALL, and ALCUBIERRE_SAMPLES. The script writes CSV rows to stdout
+and a human-readable summary to stderr.
