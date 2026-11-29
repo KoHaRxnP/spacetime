@@ -24,6 +24,25 @@ function alcubierre_shape(r::Real; radius::Real, wall::Real)
            normalization
 end
 
+# The profile is an even analytic function of r near r=0. Evaluating it
+# through sqrt(x^2+y^2+z^2) at the exact bubble center makes nested
+# automatic differentiation encounter the derivative of sqrt at zero.
+# This Taylor expansion in r^2 preserves the first and second derivatives
+# needed by the curvature pipeline.
+function _alcubierre_shape_from_squared_radius(r2; radius::Real, wall::Real)
+    radius > 0 || throw(ArgumentError("radius must be positive"))
+    wall > 0 || throw(ArgumentError("wall must be positive"))
+    r2 >= 0 || throw(ArgumentError("squared radius must be non-negative"))
+
+    if r2 < 1e-8 * max(radius^2, 1.0)
+        t = tanh(wall * radius)
+        s = 1 - t^2
+        return 1 - s * wall^2 * r2 +
+               ((2 - 3t^2) * s / 3) * wall^4 * r2^2
+    end
+    return alcubierre_shape(sqrt(r2); radius, wall)
+end
+
 """
     alcubierre_metric(t, x, y, z; velocity, radius, wall)
 
@@ -49,8 +68,8 @@ function alcubierre_metric(
         throw(ArgumentError("coordinates must be finite"))
 
     x_center = velocity * t
-    r = sqrt((x - x_center)^2 + y^2 + z^2)
-    f = alcubierre_shape(r; radius, wall)
+    r2 = (x - x_center)^2 + y^2 + z^2
+    f = _alcubierre_shape_from_squared_radius(r2; radius, wall)
     beta_x = -velocity * f
 
     g = zeros(promote_type(Float64, typeof(beta_x)), 4, 4)
