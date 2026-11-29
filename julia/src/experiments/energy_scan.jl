@@ -37,7 +37,7 @@ function scan_alcubierre_energy_conditions(;
         (0.0, 1.0, 0.0), (0.0, -1.0, 0.0),
         (0.0, 0.0, 1.0), (0.0, 0.0, -1.0),
     )
-    coordinates = range(-extent, extent; length=samples)
+    coordinates = samples == 1 ? (0.0,) : range(-extent, extent; length=samples)
     records = NamedTuple[]
 
     for x in coordinates, y in coordinates, z in coordinates
